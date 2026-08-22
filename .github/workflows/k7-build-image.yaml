@@ -1,6 +1,9 @@
 name: Build K7 CAPH Image
 
 on:
+  push:
+    branches:
+      - k7/**
   workflow_dispatch:
     inputs:
       image_tag:
@@ -63,7 +66,7 @@ jobs:
           build-args: |
             LDFLAGS=${{ steps.version.outputs.ldflags }}
           tags: |
-            ghcr.io/${{ github.repository_owner }}/caph:${{ inputs.image_tag }}
+            ghcr.io/${{ github.repository_owner }}/caph:${{ inputs.image_tag || 'v1.1.8-k7.1' }}
             ghcr.io/${{ github.repository_owner }}/caph:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
@@ -71,5 +74,5 @@ jobs:
 
       - name: Publish immutable image reference
         run: |
-          echo "ghcr.io/${{ github.repository_owner }}/caph:${{ inputs.image_tag }}@${{ steps.build.outputs.digest }}" \
+          echo "ghcr.io/${{ github.repository_owner }}/caph:${{ inputs.image_tag || 'v1.1.8-k7.1' }}@${{ steps.build.outputs.digest }}" \
             >> "$GITHUB_STEP_SUMMARY"
